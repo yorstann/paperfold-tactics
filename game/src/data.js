@@ -16,7 +16,7 @@ export const TERRAIN = {
 export const HEROES = [
   { kind: 'crane',  name: 'Kiko the Crane',  hp: 16, atk: 6, def: 1, move: 5, range: 2, speed: 9,
     fly: true,  skill: 'Paper Dart', skillText: 'Range 3 shot that ignores cover.',
-    color: '#cfe0f2', accent: '#e4572e' },
+    color: '#9dbfdd', accent: '#e4572e' },
   { kind: 'frog',   name: 'Pond the Frog',   hp: 20, atk: 7, def: 2, move: 4, range: 1, speed: 7,
     leap: true, skill: 'Splash Hop', skillText: 'Leap 3 tiles, splash 3 damage around the landing.',
     color: '#7bc96f', accent: '#2e7d4f' },

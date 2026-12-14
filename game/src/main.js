@@ -25,7 +25,7 @@ const state = {
 
 const view = {
   t: 0, reach: null, targets: [], hover: null, active: null, panelUnit: null,
-  forecast: null, actions: [], buttons: [], anims: new Map(), floaters: [],
+  forecast: null, forecastArrow: null, actions: [], buttons: [], anims: new Map(), floaters: [],
   telegraph: [],
 };
 
@@ -70,6 +70,7 @@ function beginTurn() {
   view.active = unit;
   view.panelUnit = unit;
   view.forecast = null;
+  view.forecastArrow = null;
   view.telegraph = state.slamTelegraph;
   // Wet ink sogs a fold that starts its turn standing in it.
   if (state.grid[unit.y][unit.x] === TILE.INK && !unit.fly) {
@@ -104,7 +105,7 @@ function skillAction(unit, phase) {
 }
 
 function endTurn() {
-  view.reach = null; view.targets = []; view.forecast = null; view.actions = [];
+  view.reach = null; view.targets = []; view.forecast = null; view.forecastArrow = null; view.actions = [];
   const alive = state.order.filter(u => u.hp > 0);
   state.turnIndex++;
   if (state.turnIndex >= alive.length) { state.turnIndex = 0; state.round++; }
@@ -129,8 +130,10 @@ function checkEnd() {
                        color: '#0f8b8d', next: () => loadMap(state.mapIndex + 1, hp) };
     } else {
       state.phase = 'over';
-      state.banner = { title: '🏆 DESK SAVED!', sub: 'The Staple Golem is folded flat. Paperfold Tactics — victory in ' +
-                       state.round + ' rounds!', color: '#b8860b', next: () => loadMap(0) };
+      const standing = state.units.filter(u => u.side === 'hero' && u.hp > 0).length;
+      state.banner = { title: 'DESK SAVED!', sub: 'The Staple Golem is folded flat beneath the folds.',
+                       stats: `Victory in ${state.round} rounds  ·  ${standing}/5 folds standing  ·  3 maps cleared`,
+                       color: '#b8860b', next: () => loadMap(0) };
     }
     return true;
   }
@@ -235,6 +238,7 @@ canvas.addEventListener('mousemove', e => {
   const { tile } = tileFromEvent(e);
   view.hover = tile;
   view.forecast = null;
+  view.forecastArrow = null;
   if (!tile) return;
   const hovered = unitAt(state.units, tile.x, tile.y);
   if (hovered) view.panelUnit = hovered;
@@ -242,7 +246,9 @@ canvas.addEventListener('mousemove', e => {
   if ((state.phase === 'action' || state.phase === 'skill') && hovered &&
       hovered.side === 'foe' && view.targets.includes(hovered)) {
     const f = forecast(state, unit, hovered, state.phase === 'skill');
-    view.forecast = { ...f, attackerName: unit.name, defenderName: hovered.name };
+    view.forecast = { ...f, attackerName: unit.name, defenderName: hovered.name,
+                      defenderHp: hovered.hp };
+    view.forecastArrow = f.behind ? { from: unit, to: hovered } : null;
   }
 });
 
@@ -337,9 +343,10 @@ window.addEventListener('keydown', e => {
 
 // ---- screenshot staging: real battle states, posed for the dossier ------
 // ?shot=1..4 renders a deterministic mid-battle moment (used for screenshots).
+// Order for the dossier: 1 golem slam, 2 flank forecast, 3 ruler bridge, 4 victory.
 function stageShot(n) {
   state.staging = true;
-  if (n === 1) {
+  if (n === 2) {
     loadMap(0);
     const by = k => state.units.find(u => u.kind === k);
     Object.assign(by('fox'), { x: 7, y: 3, hp: 14 });
@@ -364,9 +371,11 @@ function stageShot(n) {
     view.actions = skillAction(by('fox'), 'action');
     view.panelUnit = by('fox');
     const f = forecast(state, by('fox'), beetles[0]);
-    view.forecast = { ...f, attackerName: by('fox').name, defenderName: beetles[0].name };
+    view.forecast = { ...f, attackerName: by('fox').name, defenderName: beetles[0].name,
+                      defenderHp: beetles[0].hp };
+    view.forecastArrow = f.behind ? { from: by('fox'), to: beetles[0] } : null;
     view.hover = { x: 6, y: 3 };
-  } else if (n === 2) {
+  } else if (n === 3) {
     loadMap(1);
     const by = k => state.units.find(u => u.kind === k);
     Object.assign(by('crane'), { x: 4, y: 2, hp: 13 });
@@ -380,7 +389,7 @@ function stageShot(n) {
                  'Eraser Brute lumbers toward the ruler bridge.'];
     beginTurn(); // crane active, full move range over the gap
     view.panelUnit = by('crane');
-  } else if (n === 3) {
+  } else if (n === 1) {
     loadMap(2);
     const by = k => state.units.find(u => u.kind === k);
     Object.assign(by('turtle'), { x: 6, y: 5, hp: 21 });
@@ -402,7 +411,8 @@ function stageShot(n) {
     view.actions = [{ id: 'wait', label: 'Cancel dart', primary: true }];
     view.panelUnit = by('crane');
     const f = forecast(state, by('crane'), by('golem'), true);
-    view.forecast = { ...f, attackerName: by('crane').name, defenderName: by('golem').name };
+    view.forecast = { ...f, attackerName: by('crane').name, defenderName: by('golem').name,
+                      defenderHp: by('golem').hp };
     view.hover = { x: 8, y: 5 };
   } else if (n === 4) {
     loadMap(2);
@@ -419,7 +429,8 @@ function stageShot(n) {
     state.phase = 'over';
     view.active = null; view.reach = null; view.targets = []; view.actions = [];
     view.panelUnit = by('fox');
-    state.banner = { title: '🏆 DESK SAVED!', sub: 'The Staple Golem is folded flat. Paperfold Tactics — victory in 6 rounds!',
+    state.banner = { title: 'DESK SAVED!', sub: 'The Staple Golem is folded flat beneath the folds.',
+                     stats: 'Victory in 6 rounds  ·  5/5 folds standing  ·  3 maps cleared',
                      color: '#b8860b', next: () => loadMap(0) };
   }
 }
@@ -433,7 +444,7 @@ function frame(t) {
   drawBoard(ctx, state, view);
   drawTurnBar(ctx, state, view);
   drawPanel(ctx, state, view);
-  if (state.banner) drawBanner(ctx, state.banner.title, state.banner.sub, state.banner.color);
+  if (state.banner) drawBanner(ctx, state.banner, state);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
