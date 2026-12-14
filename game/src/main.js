@@ -396,7 +396,7 @@ function stageShot(n) {
     Object.assign(by('fox'), { x: 6, y: 4, hp: 11 });
     Object.assign(by('crane'), { x: 7, y: 3, hp: 16 });
     Object.assign(by('frog'), { x: 5, y: 6, hp: 14 });
-    Object.assign(by('moth'), { x: 4, y: 5, hp: 9 });
+    Object.assign(by('moth'), { x: 5, y: 4, hp: 9 });
     Object.assign(by('brute'), { x: 8, y: 3, hp: 19 });
     Object.assign(by('golem'), { x: 8, y: 5, hp: 31 });
     state.round = 4;

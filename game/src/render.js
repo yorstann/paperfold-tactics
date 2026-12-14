@@ -23,8 +23,8 @@ function poly(ctx, points, fill) {
   ctx.fillStyle = fill;
   ctx.fill();
   // Dark facet outline: pale folds (the crane!) stay readable on cream paper.
-  ctx.strokeStyle = 'rgba(46,32,18,0.68)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(38,24,12,0.85)';
+  ctx.lineWidth = 2.6;
   ctx.stroke();
 }
 
@@ -137,7 +137,7 @@ export function drawFold(ctx, unit, cx, cy, s, face) {
       F([[-0.98, -0.52], [-0.58, -0.86], [0.62, -0.98], [0.78, -0.72],
          [-0.45, -0.60]], shade(c, 1.28));
       // red brand stripe along the arm
-      F([[-0.62, -0.34], [0.55, -0.46], [0.62, -0.28], [-0.55, -0.16]], '#c0392b');
+      F([[-0.66, -0.40], [0.58, -0.54], [0.66, -0.24], [-0.58, -0.10]], '#e02b1d');
       // nose plate at the front where staples fire out
       F([[0.72, -0.92], [1.06, -0.58], [1.06, -0.02], [0.72, 0.04]], shade(c, 0.78));
       // hinge bolt joining arm to base at the back
@@ -182,16 +182,16 @@ export function drawFold(ctx, unit, cx, cy, s, face) {
         ctx.stroke();
       }
       // angry red eye on the nose
-      ctx.beginPath(); ctx.arc(cx + 0.60 * s * face, cy - 0.62 * s, 0.13 * s, 0, 7);
-      ctx.fillStyle = '#e4572e'; ctx.fill();
-      ctx.strokeStyle = '#7a2408'; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx + 0.60 * s * face, cy - 0.62 * s, 0.055 * s, 0, 7);
+      ctx.beginPath(); ctx.arc(cx + 0.60 * s * face, cy - 0.62 * s, 0.18 * s, 0, 7);
+      ctx.fillStyle = '#ff2e1f'; ctx.fill();
+      ctx.strokeStyle = '#7a1000'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 0.60 * s * face, cy - 0.62 * s, 0.08 * s, 0, 7);
       ctx.fillStyle = '#3a1408'; ctx.fill();
       break;
     }
   }
   // Fold creases across the body — it is paper, after all.
-  ctx.strokeStyle = 'rgba(58,44,28,0.28)'; ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(58,44,28,0.45)'; ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(cx - 0.55 * s * face, cy + 0.55 * s);
   ctx.lineTo(cx + 0.1 * s * face, cy - 0.35 * s);
@@ -203,7 +203,7 @@ export function drawFold(ctx, unit, cx, cy, s, face) {
 function drawTerrain(ctx, tile, x, y, t) {
   const px = BOARD_X + x * TILE_PX, py = BOARD_Y + y * TILE_PX;
   const checker = (x + y) % 2 === 0;
-  ctx.fillStyle = checker ? '#fdf8ee' : '#f7ecd7';
+  ctx.fillStyle = checker ? '#fffaf0' : '#f3dfba';
   ctx.fillRect(px, py, TILE_PX, TILE_PX);
   // graph-paper ruling
   ctx.strokeStyle = 'rgba(90,140,180,0.20)'; ctx.lineWidth = 1;
@@ -313,6 +313,16 @@ export function drawBoard(ctx, state, view) {
   ctx.fillRect(BOARD_X - 14, BOARD_Y - 10, W * TILE_PX + 28, H * TILE_PX + 30);
   ctx.fillStyle = '#fffdf6';
   ctx.fillRect(BOARD_X - 18, BOARD_Y - 16, W * TILE_PX + 28, H * TILE_PX + 30);
+  // Washi-tape corners + a coral margin rule: the board is a sheet of
+  // craft paper taped to the desk, not a plain grid.
+  ctx.fillStyle = 'rgba(255,107,87,0.85)';
+  ctx.save(); ctx.translate(BOARD_X - 6, BOARD_Y - 10); ctx.rotate(-0.6);
+  ctx.fillRect(-34, -9, 68, 18); ctx.restore();
+  ctx.fillStyle = 'rgba(0,168,150,0.85)';
+  ctx.save(); ctx.translate(BOARD_X + W * TILE_PX + 4, BOARD_Y - 10); ctx.rotate(0.6);
+  ctx.fillRect(-34, -9, 68, 18); ctx.restore();
+  ctx.fillStyle = 'rgba(255,107,87,0.55)';
+  ctx.fillRect(BOARD_X - 18, BOARD_Y + H * TILE_PX + 8, W * TILE_PX + 28, 6);
 
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) drawTerrain(ctx, state.grid[y][x], x, y, view.t);
@@ -326,14 +336,14 @@ export function drawBoard(ctx, state, view) {
       const [x, y] = k.split(',').map(Number);
       ctx.fillRect(BOARD_X + x * TILE_PX, BOARD_Y + y * TILE_PX, TILE_PX, TILE_PX);
     }
-    ctx.fillStyle = 'rgba(8,105,100,0.85)';
+    ctx.fillStyle = 'rgba(8,105,100,0.55)';
     for (const k of view.reach.keys()) {
       const [x, y] = k.split(',').map(Number);
       ctx.beginPath();
-      ctx.arc(BOARD_X + x * TILE_PX + 9, BOARD_Y + y * TILE_PX + 9, 3.5, 0, 7);
+      ctx.arc(BOARD_X + x * TILE_PX + TILE_PX / 2, BOARD_Y + y * TILE_PX + TILE_PX / 2, 3, 0, 7);
       ctx.fill();
     }
-    ctx.strokeStyle = 'rgba(8,105,100,0.95)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(8,105,100,0.80)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
     ctx.beginPath();
     for (const k of view.reach.keys()) {
       const [x, y] = k.split(',').map(Number);
@@ -363,12 +373,30 @@ export function drawBoard(ctx, state, view) {
   // last) always sit on top of it.
   if (view.telegraph && view.telegraph.length) {
     const marked = new Set(view.telegraph);
-    ctx.fillStyle = 'rgba(200,40,40,0.22)';
+    ctx.fillStyle = 'rgba(215,30,30,0.34)';
     for (const k of marked) {
       const [x, y] = k.split(',').map(Number);
       ctx.fillRect(BOARD_X + x * TILE_PX, BOARD_Y + y * TILE_PX, TILE_PX, TILE_PX);
     }
-    ctx.strokeStyle = '#c62828'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    // Hazard hatching so the danger zone reads even in a tiny thumbnail.
+    ctx.save();
+    ctx.beginPath();
+    for (const k of marked) {
+      const [x, y] = k.split(',').map(Number);
+      ctx.rect(BOARD_X + x * TILE_PX, BOARD_Y + y * TILE_PX, TILE_PX, TILE_PX);
+    }
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(160,10,10,0.45)'; ctx.lineWidth = 7;
+    const txs = [...marked].map(k => +k.split(',')[0]), tys = [...marked].map(k => +k.split(',')[1]);
+    const x0 = BOARD_X + Math.min(...txs) * TILE_PX, x1 = BOARD_X + (Math.max(...txs) + 1) * TILE_PX;
+    const y0 = BOARD_Y + Math.min(...tys) * TILE_PX, y1 = BOARD_Y + (Math.max(...tys) + 1) * TILE_PX;
+    ctx.beginPath();
+    for (let d = -((y1 - y0)); d < (x1 - x0); d += 34) {
+      ctx.moveTo(x0 + d, y1); ctx.lineTo(x0 + d + (y1 - y0), y0);
+    }
+    ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = '#b71c1c'; ctx.lineWidth = 6; ctx.lineCap = 'round';
     ctx.beginPath();
     for (const k of marked) {
       const [x, y] = k.split(',').map(Number);
@@ -381,23 +409,33 @@ export function drawBoard(ctx, state, view) {
     ctx.stroke();
     // hazard badge at the block's top-left corner
     const xs = [...marked].map(k => +k.split(',')[0]), ys = [...marked].map(k => +k.split(',')[1]);
-    const hx = BOARD_X + Math.min(...xs) * TILE_PX + 20, hy = BOARD_Y + Math.min(...ys) * TILE_PX + 20;
-    poly(ctx, [[hx, hy - 15], [hx + 15, hy + 12], [hx - 15, hy + 12]], '#f2b705');
-    ctx.fillStyle = '#5c3f00'; ctx.font = `bold 19px ${DISPLAY}`; ctx.textAlign = 'center';
-    ctx.fillText('!', hx, hy + 9);
+    const hx = BOARD_X + Math.min(...xs) * TILE_PX + 22, hy = BOARD_Y + Math.min(...ys) * TILE_PX + 22;
+    poly(ctx, [[hx, hy - 19], [hx + 19, hy + 15], [hx - 19, hy + 15]], '#ffd23e');
+    ctx.fillStyle = '#7a1000'; ctx.font = `bold 24px ${DISPLAY}`; ctx.textAlign = 'center';
+    ctx.fillText('!', hx, hy + 11);
+    // SLAM! banner across the top of the marked block.
+    const cxm = BOARD_X + Math.min(...xs) * TILE_PX + 82;
+    const lym = BOARD_Y + Math.min(...ys) * TILE_PX - 14;
+    ctx.fillStyle = 'rgba(90,0,0,0.92)';
+    ctx.fillRect(cxm - 82, lym - 24, 164, 32);
+    ctx.strokeStyle = '#ffd23e'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(cxm - 82, lym - 24, 164, 32);
+    ctx.font = `bold 23px ${DISPLAY}`;
+    ctx.fillStyle = '#ffd23e';
+    ctx.fillText('⚠ SLAM!', cxm, lym);
   }
 
   // Flank arrow: from attacker to defender when the forecast is a flank.
   if (view.forecastArrow) {
     const a = tileCenter(view.forecastArrow.from.x, view.forecastArrow.from.y);
     const b = tileCenter(view.forecastArrow.to.x, view.forecastArrow.to.y);
-    const mx = (a.px + b.px) / 2, my = Math.min(a.py, b.py) - 74;
-    ctx.strokeStyle = '#f2b705'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(a.px, a.py - 34);
-    ctx.quadraticCurveTo(mx, my, b.px, b.py - 40); ctx.stroke();
-    poly(ctx, [[b.px - 11, b.py - 52], [b.px + 11, b.py - 52], [b.px, b.py - 34]], '#f2b705');
-    ctx.font = `bold 15px ${DISPLAY}`; ctx.textAlign = 'center';
-    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(58,44,28,0.9)';
+    const mx = (a.px + b.px) / 2, my = Math.min(a.py, b.py) - 88;
+    ctx.strokeStyle = '#ff8a00'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a.px, a.py - 40);
+    ctx.quadraticCurveTo(mx, my, b.px, b.py - 46); ctx.stroke();
+    poly(ctx, [[b.px - 14, b.py - 62], [b.px + 14, b.py - 62], [b.px, b.py - 40]], '#ff8a00');
+    ctx.font = `bold 19px ${DISPLAY}`; ctx.textAlign = 'center';
+    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(58,30,0,0.95)';
     ctx.strokeText('FLANK +4', mx, my + 2);
     ctx.fillStyle = '#ffd23e'; ctx.fillText('FLANK +4', mx, my + 2);
   }
@@ -413,8 +451,10 @@ export function drawBoard(ctx, state, view) {
     placed.push({ u, pos, bob });
     // team ring + shadow; heroes get a white halo so they pop off the paper
     if (u === view.active) {
-      ctx.fillStyle = 'rgba(242,183,5,0.30)';
-      ctx.beginPath(); ctx.arc(pos.px, pos.py - 6, 42, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,210,62,0.38)';
+      ctx.beginPath(); ctx.arc(pos.px, pos.py - 8, 40, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#f2b705'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(pos.px, pos.py - 8, 40, 0, 7); ctx.stroke();
     }
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
     ctx.beginPath(); ctx.ellipse(pos.px, pos.py + 24, 28, 8, 0, 0, 7); ctx.fill();
@@ -425,7 +465,7 @@ export function drawBoard(ctx, state, view) {
     ctx.strokeStyle = u.side === 'hero' ? '#0b7a7c' : '#d64541';
     ctx.lineWidth = u === view.active ? 5.5 : 4;
     ctx.beginPath(); ctx.ellipse(pos.px, pos.py + 24, 30, 11, 0, 0, 7); ctx.stroke();
-    const scale = u.boss ? 56 : 30; // boss sprite spans ~1.5 tiles
+    const scale = u.boss ? 68 : (u.side === 'hero' ? 35 : 31); // boss ~1.8 tiles, heroes pop
     drawFold(ctx, u, pos.px, pos.py - 12 + bob, scale, u.side === 'hero' ? 1 : -1);
     if (u === view.active) {
       const bounce = Math.abs(Math.sin(view.t / 240)) * 7;
@@ -498,16 +538,16 @@ export function drawTurnBar(ctx, state, view) {
   if (boss) {
     // Boss bar lives in the header, clear of the turn-order ribbon and board.
     const bx = 928, bw = 328;
-    ctx.fillStyle = '#fff'; ctx.font = `bold 15px ${DISPLAY}`; ctx.textAlign = 'left';
-    ctx.fillText(`★ ${boss.name.toUpperCase()}`, bx, 24);
+    ctx.fillStyle = '#fff'; ctx.font = `bold 16px ${DISPLAY}`; ctx.textAlign = 'left';
+    ctx.fillText(`★ ${boss.name.toUpperCase()}`, bx, 20);
     ctx.textAlign = 'right';
-    ctx.fillText(`${boss.hp}/${boss.maxHp} HP`, bx + bw, 24);
-    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(bx - 2, 32, bw + 4, 20);
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.strokeRect(bx - 2, 32, bw + 4, 20);
-    ctx.fillStyle = '#e4572e';
-    ctx.fillRect(bx, 34, bw * Math.max(0, boss.hp / boss.maxHp), 16);
-    ctx.font = '13px Georgia, serif'; ctx.fillStyle = '#d9c9a8'; ctx.textAlign = 'right';
-    ctx.fillText(`Folds standing: ${heroes}   ·   Pests left: ${foes}`, 1256, 62);
+    ctx.fillText(`${boss.hp}/${boss.maxHp} HP`, bx + bw, 20);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(bx - 2, 26, bw + 4, 18);
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.strokeRect(bx - 2, 26, bw + 4, 18);
+    ctx.fillStyle = '#ff3b30';
+    ctx.fillRect(bx, 28, bw * Math.max(0, boss.hp / boss.maxHp), 14);
+    ctx.font = 'bold 13px Georgia, serif'; ctx.fillStyle = '#d9c9a8'; ctx.textAlign = 'right';
+    ctx.fillText(`Folds standing: ${heroes}   ·   Pests left: ${foes}`, 1256, 60);
   } else {
     ctx.fillStyle = '#f7ecd7'; ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'right';
     ctx.fillText(state.objective, 1256, 30);
@@ -560,7 +600,7 @@ export function drawPanel(ctx, state, view) {
     // The consequence, big: does this kill?
     if (f.defenderHp !== undefined) {
       const left = Math.max(0, f.defenderHp - f.dmg);
-      ctx.font = `bold 30px ${DISPLAY}`;
+      ctx.font = `bold 34px ${DISPLAY}`;
       ctx.fillStyle = ko ? '#ff5a4e' : '#ffd23e';
       ctx.fillText(ko ? `HP ${f.defenderHp} → 0   KO!` : `HP ${f.defenderHp} → ${left}`, x + 28, y + 112);
     }
@@ -607,6 +647,17 @@ export function drawBanner(ctx, banner, state) {
   const { title, sub, color = '#0f8b8d' } = banner;
   const victory = title.includes('DESK SAVED') || title.includes('MAP CLEAR');
   ctx.fillStyle = 'rgba(30,20,12,0.55)'; ctx.fillRect(0, 0, 1280, 720);
+  if (victory) {
+    // Deterministic paper confetti — folded scraps in hero colours.
+    const cols = ['#ff6b57', '#00a896', '#ffd23e', '#2f7fe0', '#9b3dff', '#2fb52e'];
+    for (let i = 0; i < 90; i++) {
+      const px = (i * 137 + 53) % 1280, py = (i * 211 + 31) % 720, r = 5 + (i % 4) * 3;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(i * 0.7);
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.beginPath(); ctx.moveTo(-r, r); ctx.lineTo(0, -r); ctx.lineTo(r, r); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
   const bx = 240, by = victory ? 168 : 250, bw = 800, bh = victory ? 384 : 210;
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(bx + 10, by + 12, bw, bh);
   ctx.fillStyle = '#fdf6ec'; ctx.fillRect(bx, by, bw, bh);
@@ -617,7 +668,7 @@ export function drawBanner(ctx, banner, state) {
     // folded-crane trophy above the title
     const crane = heroes.find(u => u.kind === 'crane') || heroes[0];
     if (crane) drawFold(ctx, crane, 640, by + 58, 44, 1);
-    ctx.fillStyle = color; ctx.font = `bold 54px ${DISPLAY}`;
+    ctx.fillStyle = color; ctx.font = `bold 62px ${DISPLAY}`;
     ctx.fillText(title, 640, by + 152);
     ctx.fillStyle = '#3a2c1c'; ctx.font = '20px Georgia, serif';
     ctx.fillText(sub, 640, by + 188);
