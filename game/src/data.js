@@ -16,19 +16,19 @@ export const TERRAIN = {
 export const HEROES = [
   { kind: 'crane',  name: 'Kiko the Crane',  hp: 16, atk: 6, def: 1, move: 5, range: 2, speed: 9,
     fly: true,  skill: 'Paper Dart', skillText: 'Range 3 shot that ignores cover.',
-    color: '#9dbfdd', accent: '#e4572e' },
+    color: '#6fa8dc', accent: '#e4572e' },
   { kind: 'frog',   name: 'Pond the Frog',   hp: 20, atk: 7, def: 2, move: 4, range: 1, speed: 7,
     leap: true, skill: 'Splash Hop', skillText: 'Leap 3 tiles, splash 3 damage around the landing.',
-    color: '#7bc96f', accent: '#2e7d4f' },
+    color: '#4cb944', accent: '#2e7d4f' },
   { kind: 'turtle', name: 'Boro the Turtle', hp: 30, atk: 5, def: 4, move: 3, range: 1, speed: 4,
     guard: true, skill: 'Shell Guard', skillText: 'Adjacent allies take half damage.',
-    color: '#4fae9b', accent: '#1f6f5f' },
+    color: '#1f9e87', accent: '#1f6f5f' },
   { kind: 'fox',    name: 'Sable the Fox',   hp: 18, atk: 8, def: 1, move: 6, range: 1, speed: 10,
     skill: 'Flank Bite', skillText: '+4 damage when striking from behind.',
-    color: '#f2994a', accent: '#b85c14' },
+    color: '#f07f13', accent: '#b85c14' },
   { kind: 'moth',   name: 'Luma the Moth',   hp: 15, atk: 4, def: 1, move: 4, range: 2, speed: 8,
     fly: true, heal: 7, skill: 'Mend Fold', skillText: 'Heal an ally for 7, or sting for 4.',
-    color: '#c9a7eb', accent: '#7b4bb5' },
+    color: '#a86fe0', accent: '#7b4bb5' },
 ];
 
 // Enemy desk pests, led on the last map by the Staple Golem.

@@ -23,8 +23,8 @@ function poly(ctx, points, fill) {
   ctx.fillStyle = fill;
   ctx.fill();
   // Dark facet outline: pale folds (the crane!) stay readable on cream paper.
-  ctx.strokeStyle = 'rgba(58,44,28,0.45)';
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = 'rgba(46,32,18,0.68)';
+  ctx.lineWidth = 2;
   ctx.stroke();
 }
 
@@ -43,8 +43,8 @@ export function drawFold(ctx, unit, cx, cy, s, face) {
   ctx.save();
   ctx.lineJoin = 'round';
   // Soft drop shadow so the fold lifts off the paper.
-  ctx.fillStyle = 'rgba(40,26,12,0.20)';
-  ctx.beginPath(); ctx.ellipse(cx + 3, cy + 0.92 * s, 0.85 * s, 0.20 * s, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(40,26,12,0.30)';
+  ctx.beginPath(); ctx.ellipse(cx + 3, cy + 0.92 * s, 0.9 * s, 0.22 * s, 0, 0, 7); ctx.fill();
   switch (unit.kind) {
     case 'crane': // tall neck, swept wings, red crown
       F([[-0.9, 0.5], [0.1, -0.2], [0.9, 0.5], [0, 0.75]], shade(c, 0.88));
@@ -123,37 +123,70 @@ export function drawFold(ctx, unit, cx, cy, s, face) {
       F([[-0.8, 0.15], [0.8, 0.15], [0.8, 0.75], [-0.8, 0.75]], '#fdf6ec');
       F([[-0.8, 0.15], [0.8, 0.15], [0.8, 0.35], [-0.8, 0.35]], a);
       break;
-    case 'golem': { // stapler body, open jaw, a row of real metal staples
-      F([[-0.95, 0.8], [-0.95, 0.25], [0.95, 0.25], [0.95, 0.8]], shade(c, 0.7));
-      F([[-0.95, 0.25], [-0.8, -0.75], [0.75, -0.95], [0.95, -0.35], [0.95, 0.05]], c);
-      F([[-0.8, -0.75], [0.75, -0.95], [0.8, -0.6], [-0.65, -0.45]], shade(c, 1.22));
-      // hinge bolt at the back of the jaw
-      ctx.beginPath(); ctx.arc(cx - 0.72 * s * face, cy - 0.05 * s, 0.14 * s, 0, 7);
-      ctx.fillStyle = '#5a6672'; ctx.fill();
-      ctx.strokeStyle = '#2e363e'; ctx.lineWidth = 2; ctx.stroke();
-      // staple teeth: bright U-shaped staples hanging from the jaw
-      ctx.strokeStyle = '#f4f7fa'; ctx.lineWidth = Math.max(3, 0.09 * s); ctx.lineCap = 'round';
-      for (let i = 0; i < 5; i++) {
-        const tx = cx + (-0.42 + i * 0.3) * s * face;
-        ctx.beginPath();
-        ctx.moveTo(tx - 0.07 * s, cy + 0.02 * s);
-        ctx.lineTo(tx - 0.07 * s, cy + 0.30 * s);
-        ctx.lineTo(tx + 0.07 * s, cy + 0.30 * s);
-        ctx.lineTo(tx + 0.07 * s, cy + 0.02 * s);
-        ctx.stroke();
+    case 'golem': { // a stapler, unmistakably: hinged top arm, open mouth,
+      // base plate, and a magazine strip of metal staples in the jaw.
+      // Local +x is the nose/front, -x is the hinge at the back.
+      // base plate the stapler stands on
+      F([[-1.02, 0.82], [-1.02, 0.48], [0.92, 0.48], [1.08, 0.82]], shade(c, 0.62));
+      F([[-1.02, 0.48], [0.92, 0.48], [0.98, 0.62], [-0.96, 0.62]], shade(c, 0.85));
+      // dark open mouth between base and top arm
+      F([[-0.92, 0.46], [0.98, 0.46], [1.02, 0.02], [-0.72, 0.16]], '#1d232c');
+      // long top arm, nose raised, sloping down to the hinge
+      F([[-1.02, 0.18], [-0.98, -0.52], [-0.58, -0.86], [0.62, -0.98],
+         [1.06, -0.58], [1.06, -0.02], [0.68, 0.06], [-0.68, 0.20]], c);
+      F([[-0.98, -0.52], [-0.58, -0.86], [0.62, -0.98], [0.78, -0.72],
+         [-0.45, -0.60]], shade(c, 1.28));
+      // red brand stripe along the arm
+      F([[-0.62, -0.34], [0.55, -0.46], [0.62, -0.28], [-0.55, -0.16]], '#c0392b');
+      // nose plate at the front where staples fire out
+      F([[0.72, -0.92], [1.06, -0.58], [1.06, -0.02], [0.72, 0.04]], shade(c, 0.78));
+      // hinge bolt joining arm to base at the back
+      ctx.beginPath(); ctx.arc(cx - 0.86 * s * face, cy + 0.30 * s, 0.17 * s, 0, 7);
+      ctx.fillStyle = '#6b7885'; ctx.fill();
+      ctx.strokeStyle = '#2e363e'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 0.86 * s * face, cy + 0.30 * s, 0.07 * s, 0, 7);
+      ctx.fillStyle = '#2e363e'; ctx.fill();
+      // magazine rail under the arm, then the staple strip hanging from it:
+      // short silver U-staples with dark edges, evenly spaced like a real strip
+      ctx.strokeStyle = '#39424d'; ctx.lineWidth = Math.max(3, 0.10 * s); ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 0.28 * s * face, cy + 0.13 * s);
+      ctx.lineTo(cx + 0.92 * s * face, cy + 0.03 * s);
+      ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const lx = -0.12 + i * 0.19;
+        const tx = cx + lx * s * face;
+        const top = cy + (0.12 - i * 0.016) * s, bot = top + 0.24 * s;
+        for (const [col, w] of [['#39424d', 0.11], ['#eef3f8', 0.065]]) {
+          ctx.strokeStyle = col; ctx.lineWidth = Math.max(2.5, w * s);
+          ctx.beginPath();
+          ctx.moveTo(tx - 0.055 * s, top);
+          ctx.lineTo(tx - 0.055 * s, bot);
+          ctx.lineTo(tx + 0.055 * s, bot);
+          ctx.lineTo(tx + 0.055 * s, top);
+          ctx.stroke();
+        }
       }
       // loose staples scattered at its feet
-      ctx.strokeStyle = '#d7dee6'; ctx.lineWidth = 3;
-      for (const [sx, sy] of [[-0.8, 0.92], [0.15, 0.98], [0.85, 0.9]]) {
+      for (const [sx, sy] of [[-0.75, 0.94], [0.2, 1.0], [0.85, 0.92]]) {
         const tx = cx + sx * s * face, ty = cy + sy * s;
+        ctx.strokeStyle = '#39424d'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(tx - 6, ty); ctx.lineTo(tx - 6, ty + 7);
+        ctx.lineTo(tx + 6, ty + 7); ctx.lineTo(tx + 6, ty);
+        ctx.stroke();
+        ctx.strokeStyle = '#d7dee6'; ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(tx - 6, ty); ctx.lineTo(tx - 6, ty + 7);
         ctx.lineTo(tx + 6, ty + 7); ctx.lineTo(tx + 6, ty);
         ctx.stroke();
       }
-      ctx.beginPath(); ctx.arc(cx - 0.45 * s * face, cy - 0.55 * s, 0.12 * s, 0, 7);
+      // angry red eye on the nose
+      ctx.beginPath(); ctx.arc(cx + 0.60 * s * face, cy - 0.62 * s, 0.13 * s, 0, 7);
       ctx.fillStyle = '#e4572e'; ctx.fill();
-      ctx.strokeStyle = '#7a2408'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = '#7a2408'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 0.60 * s * face, cy - 0.62 * s, 0.055 * s, 0, 7);
+      ctx.fillStyle = '#3a1408'; ctx.fill();
       break;
     }
   }
@@ -189,30 +222,53 @@ function drawTerrain(ctx, tile, x, y, t) {
       ctx.fillRect(px + 11 + i * 3, py + 13 + i * 17, TILE_PX - 24, 4);
     }
   } else if (tile === TILE.INK) {
-    // Flat translucent puddle filling the tile — clearly terrain, never a
-    // creature: no highlight, no "eyes", graph ruling still shows through.
-    ctx.fillStyle = 'rgba(52,60,120,0.34)';
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + 6, 37, 23, 0, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(cx - 18, cy - 12, 20, 11, -0.25, 0, 7); ctx.fill();
-    ctx.fillStyle = 'rgba(52,60,120,0.26)';
-    ctx.beginPath(); ctx.ellipse(cx + 26, cy + 22, 12, 7, 0.3, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(cx - 28, cy + 18, 10, 6, -0.2, 0, 7); ctx.fill();
+    // A spilled-ink puddle: deep violet, flat, irregular splat edge with
+    // droplets — terrain, never a creature or a grey cloud.
+    const seed = x * 7 + y * 13;
+    const blob = (bx, by, rx, ry, wob) => {
+      ctx.beginPath();
+      for (let i = 0; i <= 14; i++) {
+        const ang = (i / 14) * Math.PI * 2;
+        const r = 1 + wob * Math.sin(seed + i * 2.7) + wob * 0.6 * Math.cos(seed * 2 + i * 4.1);
+        const vx = bx + Math.cos(ang) * rx * r, vy = by + Math.sin(ang) * ry * r;
+        if (i === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath(); ctx.fill();
+    };
+    ctx.fillStyle = 'rgba(43,32,110,0.82)';
+    blob(cx, cy + 4, 36, 25, 0.16);
+    ctx.fillStyle = 'rgba(24,17,72,0.88)';
+    blob(cx - 4, cy + 2, 25, 16, 0.20);
+    ctx.fillStyle = 'rgba(43,32,110,0.85)';
+    for (const [dx, dy, dr] of [[-32, -18, 4.5], [30, -22, 3.5], [34, 16, 5], [-30, 22, 3], [8, -30, 3]]) {
+      ctx.beginPath(); ctx.arc(cx + dx, cy + dy, dr, 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(190,200,255,0.35)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - 20, cy - 6);
+    ctx.quadraticCurveTo(cx - 6, cy - 13, cx + 10, cy - 8); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.font = `bold 12px ${DISPLAY}`; ctx.textAlign = 'center';
+    ctx.fillText('INK', cx, cy + 24);
   } else if (tile === TILE.GAP) {
     ctx.fillStyle = '#4a3421'; ctx.fillRect(px, py, TILE_PX, TILE_PX);
     ctx.fillStyle = '#3a2817';
     for (let i = 0; i < 3; i++) ctx.fillRect(px, py + 12 + i * 26, TILE_PX, 3);
   } else if (tile === TILE.RULER) {
-    // Saturated school-ruler yellow with a cast shadow over the gap, so the
-    // bridge reads even under the move-range tint.
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.fillRect(px + 3, py + 24, TILE_PX, TILE_PX - 34);
-    ctx.fillStyle = '#f2b705'; ctx.fillRect(px, py + 14, TILE_PX, TILE_PX - 28);
-    ctx.fillStyle = '#ffd23e'; ctx.fillRect(px, py + 14, TILE_PX, 7);
-    ctx.strokeStyle = '#8a5f00'; ctx.lineWidth = 2.5;
-    ctx.strokeRect(px + 1, py + 15, TILE_PX - 2, TILE_PX - 30);
+    // A school ruler laid over the gap: saturated yellow, centimetre ticks
+    // AND numbers, heavy cast shadow — readable at a glance, tint or not.
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(px + 4, py + 26, TILE_PX, TILE_PX - 30);
+    ctx.fillStyle = '#f5b301'; ctx.fillRect(px, py + 10, TILE_PX, TILE_PX - 20);
+    ctx.fillStyle = '#ffd23e'; ctx.fillRect(px, py + 10, TILE_PX, 8);
+    ctx.fillStyle = '#c98a00'; ctx.fillRect(px, py + TILE_PX - 18, TILE_PX, 8);
+    ctx.strokeStyle = '#7a5200'; ctx.lineWidth = 3;
+    ctx.strokeRect(px + 1.5, py + 11.5, TILE_PX - 3, TILE_PX - 23);
     ctx.fillStyle = '#5c3f00';
-    for (let i = 1; i < 6; i++) ctx.fillRect(px + i * 12, py + 14, 2.5, i % 2 ? 9 : 15);
+    for (let i = 1; i < 6; i++) ctx.fillRect(px + i * 12, py + 10, 3, i % 2 ? 11 : 18);
+    for (let i = 1; i < 6; i++) ctx.fillRect(px + i * 12, py + TILE_PX - 10 - (i % 2 ? 9 : 14), 3, i % 2 ? 9 : 14);
+    ctx.font = `bold 15px ${DISPLAY}`; ctx.textAlign = 'center';
+    ctx.fillStyle = '#5c3f00';
+    ctx.fillText(String(x * 2 + y + 3), cx, cy + 6);
   } else if (tile === TILE.CUP) {
     // Terracotta obstacle with a heavy shadow — never teal, which is the
     // friendly ring colour.
@@ -261,16 +317,23 @@ export function drawBoard(ctx, state, view) {
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) drawTerrain(ctx, state.grid[y][x], x, y, view.t);
 
-  // Move range: a whisper of teal tint per tile plus a bold outline only on
-  // the outer edge of the reachable area — units, ink and the ruler bridge
-  // stay fully readable underneath.
+  // Move range: almost no fill — a bold outline on the outer edge of the
+  // reachable area plus a corner dot per tile. Units, ink and the ruler
+  // bridge stay fully readable underneath.
   if (view.reach) {
-    ctx.fillStyle = 'rgba(20,160,150,0.16)';
+    ctx.fillStyle = 'rgba(20,160,150,0.05)';
     for (const k of view.reach.keys()) {
       const [x, y] = k.split(',').map(Number);
       ctx.fillRect(BOARD_X + x * TILE_PX, BOARD_Y + y * TILE_PX, TILE_PX, TILE_PX);
     }
-    ctx.strokeStyle = 'rgba(8,105,100,0.9)'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+    ctx.fillStyle = 'rgba(8,105,100,0.85)';
+    for (const k of view.reach.keys()) {
+      const [x, y] = k.split(',').map(Number);
+      ctx.beginPath();
+      ctx.arc(BOARD_X + x * TILE_PX + 9, BOARD_Y + y * TILE_PX + 9, 3.5, 0, 7);
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(8,105,100,0.95)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
     ctx.beginPath();
     for (const k of view.reach.keys()) {
       const [x, y] = k.split(',').map(Number);
@@ -348,12 +411,20 @@ export function drawBoard(ctx, state, view) {
     const pos = anim ? animPos(anim, view.t) : tileCenter(u.x, u.y);
     const bob = u.fly ? Math.sin(view.t / 320 + u.id) * 4 : 0;
     placed.push({ u, pos, bob });
-    // team ring + shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.beginPath(); ctx.ellipse(pos.px, pos.py + 24, 27, 8, 0, 0, 7); ctx.fill();
-    ctx.strokeStyle = u.side === 'hero' ? '#0f8b8d' : '#d64541';
-    ctx.lineWidth = u === view.active ? 5 : 3;
-    ctx.beginPath(); ctx.ellipse(pos.px, pos.py + 24, 29, 10, 0, 0, 7); ctx.stroke();
+    // team ring + shadow; heroes get a white halo so they pop off the paper
+    if (u === view.active) {
+      ctx.fillStyle = 'rgba(242,183,5,0.30)';
+      ctx.beginPath(); ctx.arc(pos.px, pos.py - 6, 42, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath(); ctx.ellipse(pos.px, pos.py + 24, 28, 8, 0, 0, 7); ctx.fill();
+    if (u.side === 'hero') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.ellipse(pos.px, pos.py + 24, 30, 11, 0, 0, 7); ctx.stroke();
+    }
+    ctx.strokeStyle = u.side === 'hero' ? '#0b7a7c' : '#d64541';
+    ctx.lineWidth = u === view.active ? 5.5 : 4;
+    ctx.beginPath(); ctx.ellipse(pos.px, pos.py + 24, 30, 11, 0, 0, 7); ctx.stroke();
     const scale = u.boss ? 56 : 30; // boss sprite spans ~1.5 tiles
     drawFold(ctx, u, pos.px, pos.py - 12 + bob, scale, u.side === 'hero' ? 1 : -1);
     if (u === view.active) {
@@ -374,19 +445,8 @@ export function drawBoard(ctx, state, view) {
     ctx.lineWidth = 2.5; ctx.strokeRect(bx - 2, by - 2, bw + 4, bh + 4);
     ctx.fillStyle = u.side === 'hero' ? '#37c978' : '#e4572e';
     ctx.fillRect(bx, by, bw * Math.max(0, u.hp / u.maxHp), bh);
-    ctx.fillStyle = '#fff'; ctx.font = `bold 13px ${DISPLAY}`; ctx.textAlign = 'center';
-    ctx.fillText(`${u.hp}/${u.maxHp}`, bx + bw / 2, by + 13);
-  }
-  // Boss bar above the board: name + big HP track.
-  const boss = state.units.find(u => u.boss && u.hp > 0);
-  if (boss) {
-    const bx = BOARD_X + 150, bw = W * TILE_PX - 300, by = 68;
-    ctx.fillStyle = 'rgba(24,19,13,0.92)'; ctx.fillRect(bx - 3, by - 3, bw + 6, 24);
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.strokeRect(bx - 3, by - 3, bw + 6, 24);
-    ctx.fillStyle = '#e4572e';
-    ctx.fillRect(bx, by, bw * Math.max(0, boss.hp / boss.maxHp), 18);
     ctx.fillStyle = '#fff'; ctx.font = `bold 14px ${DISPLAY}`; ctx.textAlign = 'center';
-    ctx.fillText(`★ ${boss.name.toUpperCase()} — ${boss.hp}/${boss.maxHp} HP`, bx + bw / 2, by + 14);
+    ctx.fillText(`${u.hp}/${u.maxHp}`, bx + bw / 2, by + 13.5);
   }
   // floating combat text
   for (const f of view.floaters) {
@@ -432,12 +492,28 @@ export function drawTurnBar(ctx, state, view) {
     ctx.strokeStyle = u.side === 'hero' ? '#0f8b8d' : '#d64541'; ctx.lineWidth = 3; ctx.stroke();
     drawFold(ctx, u, x, y + 3, 15, u.side === 'hero' ? 1 : -1);
   }
-  ctx.fillStyle = '#f7ecd7'; ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'right';
-  ctx.fillText(state.objective, 1256, 30);
   const heroes = state.units.filter(u => u.side === 'hero' && u.hp > 0).length;
   const foes = state.units.filter(u => u.side === 'foe' && u.hp > 0).length;
-  ctx.font = '16px Georgia, serif'; ctx.fillStyle = '#d9c9a8';
-  ctx.fillText(`Folds standing: ${heroes}   ·   Pests left: ${foes}`, 1256, 53);
+  const boss = state.units.find(u => u.boss && u.hp > 0);
+  if (boss) {
+    // Boss bar lives in the header, clear of the turn-order ribbon and board.
+    const bx = 928, bw = 328;
+    ctx.fillStyle = '#fff'; ctx.font = `bold 15px ${DISPLAY}`; ctx.textAlign = 'left';
+    ctx.fillText(`★ ${boss.name.toUpperCase()}`, bx, 24);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${boss.hp}/${boss.maxHp} HP`, bx + bw, 24);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(bx - 2, 32, bw + 4, 20);
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.strokeRect(bx - 2, 32, bw + 4, 20);
+    ctx.fillStyle = '#e4572e';
+    ctx.fillRect(bx, 34, bw * Math.max(0, boss.hp / boss.maxHp), 16);
+    ctx.font = '13px Georgia, serif'; ctx.fillStyle = '#d9c9a8'; ctx.textAlign = 'right';
+    ctx.fillText(`Folds standing: ${heroes}   ·   Pests left: ${foes}`, 1256, 62);
+  } else {
+    ctx.fillStyle = '#f7ecd7'; ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'right';
+    ctx.fillText(state.objective, 1256, 30);
+    ctx.font = '16px Georgia, serif'; ctx.fillStyle = '#d9c9a8';
+    ctx.fillText(`Folds standing: ${heroes}   ·   Pests left: ${foes}`, 1256, 53);
+  }
 }
 
 export function drawPanel(ctx, state, view) {
@@ -467,7 +543,7 @@ export function drawPanel(ctx, state, view) {
     }
     const tile = state.grid[u.y][u.x];
     line('Standing on: ' + TERRAIN[tile].name, 'bold 15px Georgia, serif', '#2e6f8e', 21);
-    line(TERRAIN[tile].blurb, 'italic 14px Georgia, serif', '#5c4a33', 32);
+    line(TERRAIN[tile].blurb, 'italic 15px Georgia, serif', '#5c4a33', 32);
   }
   if (view.forecast) {
     const f = view.forecast;
@@ -488,7 +564,7 @@ export function drawPanel(ctx, state, view) {
       ctx.fillStyle = ko ? '#ff5a4e' : '#ffd23e';
       ctx.fillText(ko ? `HP ${f.defenderHp} → 0   KO!` : `HP ${f.defenderHp} → ${left}`, x + 28, y + 112);
     }
-    ctx.font = '15px Georgia, serif'; ctx.fillStyle = '#d9c9a8';
+    ctx.font = '16px Georgia, serif'; ctx.fillStyle = '#d9c9a8';
     const notes = [];
     if (f.cover) notes.push(`cover ${f.cover}%`);
     if (f.behind) notes.push('flank +4');
@@ -499,7 +575,7 @@ export function drawPanel(ctx, state, view) {
   }
   if (!view.forecast) {
     line('HOW TO PLAY', 'bold 14px Georgia, serif', '#b5524a', 22);
-    line('Click a tinted tile to move, then click a', '15px Georgia, serif', '#5c4a33', 21);
+    line('Click an outlined tile to move, then click a', '15px Georgia, serif', '#5c4a33', 21);
     line('ringed pest to attack — hover it first to see', '15px Georgia, serif', '#5c4a33', 21);
     line('the damage forecast. Books give cover and', '15px Georgia, serif', '#5c4a33', 21);
     line('range; ink sogs you; only flyers cross gaps.', '15px Georgia, serif', '#5c4a33', 32);
@@ -553,7 +629,7 @@ export function drawBanner(ctx, banner, state) {
       ctx.globalAlpha = u.hp > 0 ? 1 : 0.45;
       drawFold(ctx, u, hx, by + 256, 38, 1);
       ctx.globalAlpha = 1;
-      ctx.fillStyle = '#5c4a33'; ctx.font = `bold 14px ${DISPLAY}`;
+      ctx.fillStyle = '#5c4a33'; ctx.font = `bold 15px ${DISPLAY}`;
       ctx.fillText(u.hp > 0 ? `${u.hp}/${u.maxHp}` : 'crumpled', hx, by + 322);
     });
     // golem, folded flat
